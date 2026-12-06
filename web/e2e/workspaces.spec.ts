@@ -138,7 +138,7 @@ test.describe('several base stations', () => {
     await page.locator('#start-all-hubs').click();
 
     // Assert
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(3);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(3);
     expect(starts.map((item) => item.did).sort()).toEqual([
       'CMAG-TEST-AAA', 'CMAG-TEST-AAA', 'CMAG-TEST-BBB',
     ]);
@@ -153,7 +153,7 @@ test.describe('several base stations', () => {
 
     // Act
     await page.locator('#start-all-hubs').click();
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(3);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(3);
 
     // Assert
     await expect(page.locator('.load-channels:disabled')).toHaveCount(2);
@@ -167,14 +167,14 @@ test.describe('several base stations', () => {
     const { stops } = await mockGateway(page);
     await loadBothHubs(page);
     await page.locator('#start-all-hubs').click();
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(3);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(3);
 
     // Act
     await page.locator('#stop-all-hubs').click();
 
     // Assert
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(0);
-    await expect(page.locator('.camera-tile .state-pill').first()).toContainText('Ready');
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(0);
+    await expect(page.locator('.camera-tile[data-stream-state="ready"]')).toHaveCount(3);
     expect(stops.sort()).toEqual([
       'CMAG-TEST-AAA-ch0', 'CMAG-TEST-AAA-ch1', 'CMAG-TEST-BBB-ch0',
     ]);

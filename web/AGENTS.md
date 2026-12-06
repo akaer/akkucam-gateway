@@ -54,6 +54,10 @@ static file server. Globally relevant rules live in `../AGENTS.md`.
   handlers in `index.html`.
 - The security code field starts masked; the toggle is a `<button>` with
   `aria-pressed` and a visually hidden warning. It must not change the value.
+- No noise without a job: no badge or pill for a default state (ready, live,
+  code saved), no label above a heading that repeats it, no decorative
+  gradient, and no backdrop blur on surfaces. Text on the dark video area uses
+  fixed light colours, never theme tokens.
 - License entries in the dialog carry `data-component`; every displayed
   version must be verifiable by `TestLicenseVersionsMatchArtifacts`
   (hls.js bundle, SBOM, Dockerfile). Do not add a version without a source.
@@ -100,9 +104,11 @@ Never store credentials or any device data. Codes live in the in-memory
 - Tiles are `role="group"` with an `aria-label` of camera and hub; Enter and
   Space open the drawer. Never give the tile itself a `button` role, because
   it contains real buttons.
-- Auto and Focus show only channel number, name and status inside the video.
-  The hub short label lives in Comfort's header and in the filter chips; do
-  not put it back into the video overlay.
+- Auto and Focus show only channel number, name and a transient status
+  (connecting, waking) inside the video. Ready and live carry no badge; the
+  running video and the metrics overlay already state them. The hub short
+  label lives in Comfort's header and in the filter chips; do not put it back
+  into the video overlay.
 - Running streams show `KB/s · fps · battery %` as a permanent overlay in
   the tile's bottom-left corner. It is `aria-hidden`, `pointer-events: none`
   and updated via `textContent` once per second. The drawer keeps the full

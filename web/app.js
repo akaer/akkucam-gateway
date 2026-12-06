@@ -30,7 +30,7 @@ const state = {
   codeTarget: null,
   codeResolver: null,
   manualHub: null,
-  notice: { key: 'notice.ready', params: {}, type: 'info' },
+  notice: null,
   // Optional retry handler for the current notice (rendered as a button).
   noticeRetry: null,
   // The setup page is only shown before the first hub is loaded or when the
@@ -275,6 +275,8 @@ function renderNotice() {
   const text = ui.notice.querySelector('.notice-text');
   if (!text) return;
   const notice = state.notice;
+  if (!notice) return;
+  ui.notice.classList.remove('is-empty');
   ui.notice.classList.toggle('error', notice.type === 'error');
   if (ui.noticeAction) ui.noticeAction.hidden = typeof state.noticeRetry !== 'function';
   if (notice.raw !== undefined) {
@@ -463,7 +465,6 @@ function renderHubs() {
         <div class="hub-actions">
           <button class="primary load-channels" data-hub-key="${escapeHtml(key)}" data-ip="${escapeHtml(device.ip)}" data-did="${escapeHtml(device.did)}" ${streams ? 'disabled' : ''} data-i18n="${loaded ? 'hub.reloadChannels' : 'hub.loadChannels'}">${escapeHtml(i18n.t(loaded ? 'hub.reloadChannels' : 'hub.loadChannels'))}</button>
           <span class="hub-credential" data-hub-key="${escapeHtml(key)}" ${hasCode ? '' : 'hidden'}>
-            <span class="credential-state active" data-i18n="hub.codeSaved">Code saved</span>
             <button class="text-button forget-hub-code" type="button" data-hub-key="${escapeHtml(key)}" data-i18n="hub.forgetCode">Remove code</button>
           </span>
         </div>
@@ -913,21 +914,12 @@ function stopFocusThumbTimer() {
   focusThumbTimer = 0;
 }
 
+// Only transient states get a pill; ready and live are the normal case.
 function statePillMarkup(entry, channel) {
   const stateName = cameraState(entry, channel);
-  let key = 'camera.state.ready';
-  let className = '';
-  if (stateName === 'live') {
-    key = 'camera.state.live';
-    className = 'live';
-  } else if (stateName === 'starting') {
-    key = 'camera.state.connecting';
-    className = 'connecting';
-  } else if (stateName === 'waking') {
-    key = 'camera.state.waking';
-    className = 'connecting';
-  }
-  return `<span class="state-pill ${className}"><i></i><span data-i18n="${key}">${escapeHtml(i18n.t(key))}</span></span>`;
+  if (stateName !== 'starting' && stateName !== 'waking') return '';
+  const key = stateName === 'starting' ? 'camera.state.connecting' : 'camera.state.waking';
+  return `<span class="state-pill connecting"><i></i><span data-i18n="${key}">${escapeHtml(i18n.t(key))}</span></span>`;
 }
 
 function cameraNameMarkup(channel) {
@@ -1010,7 +1002,7 @@ function tileMarkup(entry, channel, style) {
   const index = `<span class="tile-index">${channel.index + 1}</span>`;
 
   if (style === 'comfort') {
-    return `<article class="tile camera-tile is-comfort" data-hub-key="${escapeHtml(entry.key)}" data-channel="${channel.index}" data-camera-id="${escapeHtml(id)}" tabindex="0" role="group" aria-label="${escapeHtml(label)}">
+    return `<article class="tile camera-tile is-comfort" data-hub-key="${escapeHtml(entry.key)}" data-channel="${channel.index}" data-camera-id="${escapeHtml(id)}" data-stream-state="${stateName}" tabindex="0" role="group" aria-label="${escapeHtml(label)}">
       <header class="tile-head">
         ${index}
         <span class="tile-titles"><strong>${escapeHtml(channelDisplayName(entry, channel.index))}</strong><span>${escapeHtml(hubShortLabel(entry.hub))}</span></span>
@@ -1029,7 +1021,7 @@ function tileMarkup(entry, channel, style) {
     </article>`;
   }
 
-  return `<article class="tile camera-tile" data-hub-key="${escapeHtml(entry.key)}" data-channel="${channel.index}" data-camera-id="${escapeHtml(id)}" tabindex="0" role="group" aria-label="${escapeHtml(label)}">
+  return `<article class="tile camera-tile" data-hub-key="${escapeHtml(entry.key)}" data-channel="${channel.index}" data-camera-id="${escapeHtml(id)}" data-stream-state="${stateName}" tabindex="0" role="group" aria-label="${escapeHtml(label)}">
     <div class="tile-media">
       ${placeholderMarkup(entry, channel)}
       ${tileMetricsMarkup(entry, channel)}
@@ -1540,12 +1532,11 @@ function renderDetailsDrawer() {
   const live = stateName === 'live';
   const connecting = stateName === 'starting' || stateName === 'waking';
   const metadata = [
-    detailMetadataItem('camera.meta.channelIndex', 'Channel index', channel.index),
-    detailMetadataItem('camera.meta.name', 'Device name', channel.name),
     detailMetadataItem('camera.meta.model', 'Model', channel.model),
     detailMetadataItem('camera.meta.firmware', 'Firmware', channel.fwVersion),
     detailMetadataItem('camera.meta.mcu', 'MCU', channel.mcuVersion),
   ].filter(Boolean).join('');
+  const status = statePillMarkup(entry, channel);
 
   const action = live || connecting
     ? `<button type="button" class="secondary" data-detail-action="toggle-stream" ${connecting ? 'disabled' : ''} data-i18n="${connecting ? 'camera.wakingButton' : 'action.stop'}">${escapeHtml(i18n.t(connecting ? 'camera.wakingButton' : 'action.stop'))}</button>`
@@ -1560,13 +1551,12 @@ function renderDetailsDrawer() {
   ui.detailsBody.innerHTML = `
     <div class="dialog-head">
       <div>
-        <p class="eyebrow">${escapeHtml(i18n.t('camera.fallbackName', { index: channel.index + 1 }))}</p>
         <h2 id="details-title">${escapeHtml(channelDisplayName(entry, channel.index))}</h2>
         <p class="detail-sub">${escapeHtml(hubLabel(entry.hub))}${entry.hub?.ip ? ` · ${escapeHtml(entry.hub.ip)}` : ''}</p>
       </div>
       <button type="button" class="icon-button" data-close aria-label="${escapeHtml(i18n.t('dialog.close'))}" data-i18n-aria-label="dialog.close"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
     </div>
-    <div class="detail-status">${statePillMarkup(entry, channel)}</div>
+    ${status ? `<div class="detail-status">${status}</div>` : ''}
     <div class="detail-actions">${action}${fullscreen}</div>
     <div class="detail-fields">
       <label class="field"><span data-i18n="camera.quality">${escapeHtml(i18n.t('camera.quality'))}</span>${qualitySelect(entry, channel)}</label>
@@ -1574,7 +1564,6 @@ function renderDetailsDrawer() {
     </div>
     ${metadata ? `<h3 data-i18n="camera.details">${escapeHtml(i18n.t('camera.details'))}</h3><dl class="detail-grid">${metadata}</dl>` : ''}
     <div data-details-metrics>${detailMetricsMarkup(stream)}</div>
-    <p class="detail-note" data-i18n="camera.detailsNote">${escapeHtml(i18n.t('camera.detailsNote'))}</p>
   `;
   i18n.applyTranslations(ui.detailsBody);
 }
