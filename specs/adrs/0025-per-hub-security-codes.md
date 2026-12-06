@@ -72,3 +72,10 @@ In the interface the global button is called "Remove all security codes from
 browser working memory" and needs two clicks: the first arms the action and
 changes the label, the second removes the codes (ADR-0028). The wording "browser
 storage" is gone because it could also mean `localStorage`.
+
+## Addendum 2026-12-06
+
+The "Code saved" chip on the hub card is gone: a badge for the normal state was
+noise (see `web/AGENTS.md`). The "Remove code" button stays and still appears
+only while a code for that DID sits in RAM. `hub.codeSaved` is removed from both
+catalogs; the hub manager keeps the code state as plain text, not a pill.

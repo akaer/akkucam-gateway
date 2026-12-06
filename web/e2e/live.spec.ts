@@ -46,7 +46,7 @@ test.describe('live gateway', () => {
 
     // Assert
     await expect(page.locator('#discover')).toContainText('Basisstationen suchen');
-    await expect(page.locator('.camera-tile').first().locator('.state-pill')).toContainText('Bereit');
+    await expect(page.locator('.camera-tile').first()).toHaveAttribute('data-stream-state', 'ready');
     expect(await page.evaluate(() => window.__marker)).toBe('alive');
     expect(await page.evaluate(() => performance.getEntriesByType('navigation').length)).toBe(1);
 
@@ -71,7 +71,7 @@ test.describe('live gateway', () => {
     await details.getByRole('button', { name: 'Start', exact: true }).click();
 
     // Assert
-    await expect(tile.locator('.state-pill.live')).toBeVisible({ timeout: 60_000 });
+    await expect(tile).toHaveAttribute('data-stream-state', 'live', { timeout: 60_000 });
     await expect(tile.locator('video')).toBeVisible();
     await details.locator('[data-close]').click();
 
@@ -82,7 +82,7 @@ test.describe('live gateway', () => {
     await page.locator('#language-select').selectOption('de');
 
     // Assert: the same video element is still mounted and live
-    await expect(tile.locator('.state-pill.live')).toBeVisible();
+    await expect(tile).toHaveAttribute('data-stream-state', 'live');
     expect(await page.evaluate(() => document.querySelector('.camera-tile video.stream-video')?.dataset.marker)).toBe('same');
 
     // Act: switch back to English and stop the stream
@@ -92,7 +92,6 @@ test.describe('live gateway', () => {
     await details.getByRole('button', { name: 'Stop', exact: true }).click();
 
     // Assert
-    await expect(tile.locator('.state-pill')).toContainText('Ready');
-    await expect(tile.locator('.state-pill.live')).toHaveCount(0);
+    await expect(tile).toHaveAttribute('data-stream-state', 'ready');
   });
 });

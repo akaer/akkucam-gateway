@@ -100,7 +100,7 @@ async function loadBothHubs(page: Page) {
 
 async function startAll(page: Page, count: number) {
   await page.locator('#start-all-hubs').click();
-  await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(count);
+  await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(count);
 }
 
 test.describe('live wall', () => {
@@ -116,12 +116,14 @@ test.describe('live wall', () => {
     const widths = await page.evaluate(() => ({
       viewport: window.innerWidth,
       notice: document.getElementById('notice').getBoundingClientRect().width,
+      noticeHeight: document.getElementById('notice').getBoundingClientRect().height,
       setup: document.getElementById('setup-section').getBoundingClientRect().width,
       toolbar: document.querySelector('.setup-toolbar').getBoundingClientRect().width,
     }));
 
     // Assert
     expect(widths.notice).toBe(widths.viewport);
+    expect(widths.noticeHeight).toBe(0);
     expect(widths.setup).toBe(widths.viewport);
     expect(widths.toolbar).toBe(widths.viewport);
     await expect(page.locator('#setup-empty')).toBeVisible();
@@ -392,14 +394,14 @@ test.describe('live wall', () => {
     await details.getByRole('button', { name: 'Start', exact: true }).click();
 
     // Assert
-    await expect(tile.locator('.state-pill.live')).toBeVisible();
+    await expect(tile).toHaveAttribute('data-stream-state', 'live');
     await expect(details.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
 
     // Act
     await details.getByRole('button', { name: 'Stop', exact: true }).click();
 
     // Assert
-    await expect(tile.locator('.state-pill')).toContainText('Ready');
+    await expect(tile).toHaveAttribute('data-stream-state', 'ready');
     await expect(details.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
   });
 
@@ -418,14 +420,14 @@ test.describe('live wall', () => {
     await button.click();
 
     // Assert
-    await expect(tile.locator('.state-pill.live')).toBeVisible();
+    await expect(tile).toHaveAttribute('data-stream-state', 'live');
     await expect(tile.locator('.stream-toggle')).toHaveText('Stop');
 
     // Act
     await tile.locator('.stream-toggle').click();
 
     // Assert
-    await expect(tile.locator('.state-pill')).toContainText('Ready');
+    await expect(tile).toHaveAttribute('data-stream-state', 'ready');
     await expect(tile.locator('.stream-toggle')).toHaveText('Start');
   });
 
@@ -440,16 +442,16 @@ test.describe('live wall', () => {
     await rowA.getByRole('button', { name: 'Start all' }).click();
 
     // Assert
-    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-AAA"] .state-pill.live')).toHaveCount(2);
-    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-BBB"] .state-pill.live')).toHaveCount(0);
+    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-AAA"][data-stream-state="live"]')).toHaveCount(2);
+    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-BBB"][data-stream-state="live"]')).toHaveCount(0);
     expect(starts.map((item) => item.did)).toEqual(['CMAG-TEST-AAA', 'CMAG-TEST-AAA']);
 
     // Act
     await rowA.getByRole('button', { name: 'Stop all' }).click();
 
     // Assert
-    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-AAA"] .state-pill.live')).toHaveCount(0);
-    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-BBB"] .state-pill')).toContainText('Ready');
+    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-AAA"][data-stream-state="live"]')).toHaveCount(0);
+    await expect(page.locator('.camera-tile[data-hub-key="CMAG-TEST-BBB"][data-stream-state="ready"]')).toHaveCount(1);
   });
 
   test('filters base stations without stopping their streams', async ({ page }) => {
@@ -463,7 +465,7 @@ test.describe('live wall', () => {
 
     // Assert
     await expect(page.locator('.camera-tile')).toHaveCount(1);
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(1);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(1);
     expect(starts).toHaveLength(3);
     expect(stops).toHaveLength(0);
 
@@ -472,7 +474,7 @@ test.describe('live wall', () => {
 
     // Assert
     await expect(page.locator('.camera-tile')).toHaveCount(3);
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(3);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(3);
   });
 
   test('persists the selected view and resets it', async ({ page }) => {
@@ -576,7 +578,7 @@ test.describe('live wall', () => {
     await page.locator('#language-select').selectOption('de');
 
     // Assert
-    await expect(page.locator('.camera-tile .state-pill.live')).toHaveCount(2);
+    await expect(page.locator('.camera-tile[data-stream-state="live"]')).toHaveCount(2);
     await expect(page.locator('#hub-filters .filter-chip').first()).toContainText('Alle');
     await expect(page.locator('#layout-status')).toHaveCount(0);
     expect(await page.evaluate(() => document.querySelector('.camera-tile video.stream-video')?.dataset.marker)).toBe('same');
