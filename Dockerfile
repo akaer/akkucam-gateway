@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 ARG COMMIT=
 COPY go.mod ./
@@ -10,7 +10,7 @@ RUN CGO_ENABLED=0 GOOS=linux go test ./... && \
       -ldflags="-s -w -X akkucam-gateway/internal/version.commit=${COMMIT}" \
       -o /out/akkucam-gateway ./cmd/gateway
 
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL org.opencontainers.image.title="AkkuCam Gateway" \
       org.opencontainers.image.description="Local gateway for AkkuCam base stations" \
       org.opencontainers.image.source="https://github.com/akaer/akkucam-gateway" \
