@@ -98,12 +98,13 @@ runs can be started separately.
 
 ### Browser E2E (Playwright)
 
-`web/e2e/` holds Playwright tests. They run in the official image
-`mcr.microsoft.com/playwright:v1.65.1-jammy` through `scripts/test-e2e.sh`; a local
-Node installation is not needed. Every suite runs in Chromium and Firefox: project
-names without a suffix are Chromium, `-firefox` is Firefox. The script starts the
-container with `--network host`, checks `/api/health` first and passes the base URL
-and optional hardware parameters as environment variables.
+`web/e2e/` holds Playwright tests. They run in the official Playwright image
+through `scripts/test-e2e.sh`, which picks the image tag that matches the
+`@playwright/test` version in `web/e2e/package.json`; a local Node installation
+is not needed. Every suite runs in Chromium and Firefox: project names without
+a suffix are Chromium, `-firefox` is Firefox. The script starts the container
+with `--network host`, checks `/api/health` first and passes the base URL and
+optional hardware parameters as environment variables.
 
 **I18n suite (deterministic, no device):**
 
