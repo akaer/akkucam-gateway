@@ -88,6 +88,7 @@ nothing reaches disk. Hardware tests require a stopped gateway and use
 | UI behavior or layout | see `web/AGENTS.md` | `make test-e2e` |
 | Protocol detail | `internal/ppcs` with `constants.go`, `specs/protocol.md`, ADR | `make test`, optionally hardware |
 | Image dependency | ADR, license dialog, `specs/sources.md`, `./scripts/sbom.sh` | `make test`, committed SBOM diff |
+| Base image bump | `Dockerfile`, license dialog in `web/index.html`, `specs/sources.md`, `./scripts/sbom.sh`; the Go version in `scripts/` and CI follows the Dockerfile | `make lint`, `make test`, `make test-e2e` |
 | Release | `internal/version/version.go`, the version examples in `README.md`, `README_de.md`, `specs/api.md` and `internal/openapi/openapi.json`, tag `v<version>` | `make test`, `GET /api/version` carries the tag's version and commit |
 
 A release PR bumps the version in one commit and merges before the tag, so the
