@@ -2,8 +2,8 @@
 # Static analysis for the gateway, Go module and web assets.
 #
 # Every tool runs from a pinned container image; no local installation is
-# needed on NixOS or in CI. Image variables below are the single source of
-# truth for the versions used locally and in CI (ADR-0033).
+# needed on NixOS or in CI. The Go image follows the Dockerfile build stage so
+# one bump reaches the image and the checks (ADR-0033).
 #
 # Usage:
 #   ./scripts/lint.sh
@@ -11,7 +11,12 @@ set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
-GO_IMAGE="${GO_IMAGE:-golang:1.27.4-bookworm}"
+# The Dockerfile build stage pins the Go version; derive it so image bumps
+# reach every script without a second edit.
+GO_VERSION=$(sed -n 's/^FROM golang:\([0-9][0-9.]*\)-alpine.*/\1/p' "$ROOT/Dockerfile")
+: "${GO_VERSION:?cannot read the Go version from the Dockerfile}"
+
+GO_IMAGE="${GO_IMAGE:-golang:${GO_VERSION}-bookworm}"
 GOVULNCHECK_VERSION="${GOVULNCHECK_VERSION:-v1.10.0}"
 GOLANGCI_IMAGE="${GOLANGCI_IMAGE:-golangci/golangci-lint:v2.15.0}"
 SEMGREP_IMAGE="${SEMGREP_IMAGE:-semgrep/semgrep:1.187.0}"
